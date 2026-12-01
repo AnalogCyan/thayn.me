@@ -24,11 +24,12 @@
     content: "";
     position: absolute;
     inset: 0;
+    /* Fixed values: the light-theme glass tokens are strong enough to wash out the art */
     background: linear-gradient(
       135deg,
-      var(--glass-highlight),
+      rgba(255, 255, 255, 0.16),
       transparent 50%,
-      var(--glass-edge)
+      rgba(255, 255, 255, 0.18)
     );
     pointer-events: none;
   }
