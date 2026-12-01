@@ -12,22 +12,22 @@
     "icons": "node tools/subset-icons.js"
   },
   "dependencies": {
-    "@netlify/blobs": "^11.1.9",
+    "@netlify/blobs": "^11.1.12",
     "@resvg/resvg-js": "^2.6.2",
     "front-matter": "^4.0.2",
     "gachakit": "github:AnalogCyan/GachaKit#v0.1.0",
     "handlebars": "^4.7.10",
-    "marked": "^18.2.1",
+    "marked": "^18.4.0",
     "marked-footnote": "^1.4.0",
     "parse5": "^8.1.1",
-    "satori": "^0.63.2",
+    "satori": "^0.64.3",
     "subset-font": "2.9.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@netlify/plugin-lighthouse": "6.0.4",
-    "eslint": "^10.15.0",
-    "globals": "^17.14.0",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
     "html-minifier-terser": "^7.2.0",
     "prettier": "^3.10.1",
     "remixicon": "4.5.0",
