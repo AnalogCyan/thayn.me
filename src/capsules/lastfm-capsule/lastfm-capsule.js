@@ -369,7 +369,6 @@
         });
       }
       art.src = track?.image || "/media/logo.svg";
-      art.alt = `${safeName} album art`;
       if (art.complete && art.naturalWidth > 0) {
         applyVisualizerColorFromImage(root, art);
       }
@@ -379,10 +378,6 @@
     const targetUrl = trackUrl || profileUrl;
     if (trackLink) {
       trackLink.href = targetUrl;
-      trackLink.setAttribute(
-        "aria-label",
-        trackUrl ? `Open ${safeName} on Last.fm` : "Open profile on Last.fm"
-      );
     }
     if (profileLink) {
       profileLink.href = profileUrl;
