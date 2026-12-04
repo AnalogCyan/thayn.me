@@ -11,11 +11,6 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# Lighthouse runs on Netlify, not here, so CI has no use for the Chrome its
-# puppeteer dependency downloads on install
-env:
-  PUPPETEER_SKIP_DOWNLOAD: "1"
-
 jobs:
   check:
     runs-on: ubuntu-latest
