@@ -13,15 +13,37 @@
 .gradient-blur-layer {
   position: absolute;
   inset: 0;
-  filter: blur(100px);
 }
 
 .gradient-node {
   position: absolute;
-  border-radius: 50%;
   opacity: 0.8;
   transform-origin: center;
-  transition: background-color 1s ease;
+
+  /* The soft edge is baked into a gradient rather than a blur(100px) filter
+     on the layer, which re-blurred every frame. The fill is 1.9x the node,
+     centred, to cover the blur's spread (scaling the node would scale its
+     translate too), and the stops approximate the blur's falloff. Legacy
+     hsla() keeps the stops in sRGB; color-mix() would switch the gradient
+     to oklab, which Firefox draws more slowly. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -45%;
+    background: radial-gradient(
+      closest-side,
+      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.97)) 0%,
+      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.9)) 20%,
+      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.72)) 35%,
+      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.57)) 44%,
+      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.42)) 53%,
+      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.28)) 61%,
+      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.16)) 70%,
+      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.08)) 79%,
+      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.035)) 88%,
+      transparent 100%
+    );
+  }
 
   /* Resting spots for when data-animated is off; the script's inline
      transform replaces these when it runs */
@@ -29,28 +51,32 @@
     width: 40lvh;
     height: 40lvh;
     transform: translate3d(5vw, 5lvh, 0);
-    background-color: hsla(var(--accent-hue, 205), 90%, 70%, 0.8);
+    --node-hsl: var(--accent-hue, 205), 90%, 70%;
+    --node-alpha: 0.8;
   }
 
   &:nth-child(2) {
     width: 50lvh;
     height: 50lvh;
     transform: translate3d(55vw, 0, 0);
-    background-color: hsla(calc(var(--accent-hue, 205) + 60), 90%, 72%, 0.8);
+    --node-hsl: calc(var(--accent-hue, 205) + 60), 90%, 72%;
+    --node-alpha: 0.8;
   }
 
   &:nth-child(3) {
     width: 45lvh;
     height: 45lvh;
     transform: translate3d(10vw, 60lvh, 0);
-    background-color: hsla(calc(var(--accent-hue, 205) + 160), 90%, 75%, 0.7);
+    --node-hsl: calc(var(--accent-hue, 205) + 160), 90%, 75%;
+    --node-alpha: 0.7;
   }
 
   &:nth-child(4) {
     width: 60lvh;
     height: 60lvh;
     transform: translate3d(50vw, 50lvh, 0);
-    background-color: hsla(calc(var(--accent-hue, 205) + 240), 90%, 65%, 0.7);
+    --node-hsl: calc(var(--accent-hue, 205) + 240), 90%, 65%;
+    --node-alpha: 0.7;
   }
 }
 
@@ -78,38 +104,46 @@
 @media (prefers-color-scheme: light) {
   :root:not(.dark-theme) {
     & .gradient-node:nth-child(1) {
-      background-color: hsla(var(--accent-hue, 205), 80%, 70%, 0.7);
+      --node-hsl: var(--accent-hue, 205), 80%, 70%;
+      --node-alpha: 0.7;
     }
 
     & .gradient-node:nth-child(2) {
-      background-color: hsla(calc(var(--accent-hue, 205) + 60), 80%, 75%, 0.7);
+      --node-hsl: calc(var(--accent-hue, 205) + 60), 80%, 75%;
+      --node-alpha: 0.7;
     }
 
     & .gradient-node:nth-child(3) {
-      background-color: hsla(calc(var(--accent-hue, 205) + 160), 80%, 80%, 0.6);
+      --node-hsl: calc(var(--accent-hue, 205) + 160), 80%, 80%;
+      --node-alpha: 0.6;
     }
 
     & .gradient-node:nth-child(4) {
-      background-color: hsla(calc(var(--accent-hue, 205) + 240), 80%, 70%, 0.6);
+      --node-hsl: calc(var(--accent-hue, 205) + 240), 80%, 70%;
+      --node-alpha: 0.6;
     }
   }
 }
 
 :root.light-theme {
   & .gradient-node:nth-child(1) {
-    background-color: hsla(var(--accent-hue, 205), 80%, 70%, 0.7);
+    --node-hsl: var(--accent-hue, 205), 80%, 70%;
+    --node-alpha: 0.7;
   }
 
   & .gradient-node:nth-child(2) {
-    background-color: hsla(calc(var(--accent-hue, 205) + 60), 80%, 75%, 0.7);
+    --node-hsl: calc(var(--accent-hue, 205) + 60), 80%, 75%;
+    --node-alpha: 0.7;
   }
 
   & .gradient-node:nth-child(3) {
-    background-color: hsla(calc(var(--accent-hue, 205) + 160), 80%, 80%, 0.6);
+    --node-hsl: calc(var(--accent-hue, 205) + 160), 80%, 80%;
+    --node-alpha: 0.6;
   }
 
   & .gradient-node:nth-child(4) {
-    background-color: hsla(calc(var(--accent-hue, 205) + 240), 80%, 70%, 0.6);
+    --node-hsl: calc(var(--accent-hue, 205) + 240), 80%, 70%;
+    --node-alpha: 0.6;
   }
 }
 
@@ -124,12 +158,11 @@
   pointer-events: none;
 }
 
-/* Stop the drift, keep the blur: without it the layer is just hard-edged
-   circles, and reduced motion is a request about movement, not about blur. */
+/* Stop the drift and keep the soft edges: reduced motion is a request
+   about movement, not about softness. */
 @media (prefers-reduced-motion: reduce) {
   .gradient-node {
     animation: none !important;
-    transition: none !important;
   }
 }
 
