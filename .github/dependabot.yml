@@ -13,3 +13,12 @@ updates:
     # sit badly with the site's AGPL and CC BY-SA. Stay on 4.5.0.
     ignore:
       - dependency-name: remixicon
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    target-branch: main
+    groups:
+      actions:
+        patterns:
+          - "*"
