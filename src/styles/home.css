@@ -33,7 +33,8 @@
 
 .tag.wip {
   background: rgba(255, 171, 64, 0.2);
-  color: #ff8a00;
+  /* Both clear 4.5:1 on the tinted chip */
+  color: light-dark(#853d00, #ffb870);
 }
 
 .nav-center {
