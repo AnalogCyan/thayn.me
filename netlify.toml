@@ -3,7 +3,8 @@
 [build]
 # Directory to publish
 publish = "public"
-command = "npm run build"
+# A commit that fails lint or tests never builds, so it can't go live
+command = "npm run lint && npm test && npm run build"
 
 [build.environment]
 NODE_VERSION = "26"
