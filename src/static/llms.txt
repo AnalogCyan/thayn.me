@@ -1,6 +1,6 @@
 # Cyan Thayn
 
-> Personal site of Cyan Thayn — technician, programmer, and tinkerer.
+> Personal site of Cyan Thayn: Systems Administrator, programmer, and tinkerer.
 > Blog covers web development, self-hosting, and personal projects.
 
 ## Pages
