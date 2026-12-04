@@ -8,6 +8,7 @@ const BROWSER_CACHE_CONTROL = "public, max-age=0, must-revalidate";
 const CDN_CACHE_CONTROL_OK =
   "public, max-age=20, stale-while-revalidate=120, durable";
 const CDN_CACHE_CONTROL_ERROR = "public, max-age=5, stale-while-revalidate=20";
+const UPSTREAM_TIMEOUT_MS = 5000;
 
 function isAllowedLastfmHost(hostname) {
   const host = String(hostname || "").toLowerCase();
@@ -112,9 +113,28 @@ export const handler = async (event) => {
   try {
     const upstream = await fetch(upstreamUrl.toString(), {
       headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
 
     if (!upstream.ok) {
+      // Last.fm explains failures as {error, message}, e.g. 10 for a bad key.
+      // Log those, never the URL: it carries the key.
+      let detail = {};
+      try {
+        const body = await upstream.json();
+        detail = {
+          code: body?.error,
+          message: String(body?.message ?? "")
+            .replaceAll(apiKey, "[key]")
+            .slice(0, 200),
+        };
+      } catch {
+        // not JSON
+      }
+      console.warn("Last.fm upstream error", {
+        status: upstream.status,
+        ...detail,
+      });
       return json(
         502,
         { error: "Last.fm upstream request failed" },
@@ -149,7 +169,12 @@ export const handler = async (event) => {
       },
       CDN_CACHE_CONTROL_OK
     );
-  } catch {
+  } catch (error) {
+    // Name and cause code only: a fetch error message can quote the URL
+    console.warn("Last.fm fetch failed", {
+      name: error?.name,
+      cause: error?.cause?.code,
+    });
     return json(
       502,
       { error: "Last.fm fetch failed" },
