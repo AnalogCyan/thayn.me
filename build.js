@@ -7,13 +7,13 @@ import { promisify } from "util";
 import { fileURLToPath } from "url";
 import fm from "front-matter";
 import { marked } from "marked";
-import markedFootnote from "marked-footnote";
 import Handlebars from "handlebars";
 import { createEngine } from "gachakit";
 import { writeVersionFile } from "./tools/version.js";
 import { getSiteUrl, getCanonicalBlogPath } from "./lib/site-url.js";
 import { stampAssetHash } from "./lib/asset-hash.js";
 import { canonicalizeUrl, toAbsoluteUrl } from "./lib/url.js";
+import { footnotes } from "./lib/footnotes.js";
 import { resolveReadAloud, pruneReadAloudMedia } from "./lib/read-aloud.js";
 import {
   BRIDGY_PUBLISH_TARGETS,
@@ -187,7 +187,7 @@ function renderMarkdown(body) {
   return marked(body);
 }
 
-marked.use(markedFootnote());
+marked.use(footnotes());
 
 marked.setOptions({
   gfm: true,
