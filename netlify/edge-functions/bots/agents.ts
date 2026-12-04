@@ -67,11 +67,6 @@ const agentDefinitions = [
     pattern: "youbot",
   },
   {
-    name: "KagiBot",
-    pattern: "kagibot",
-    documentation: "https://kagi.com/bot",
-  },
-  {
     name: "Diffbot",
     pattern: "diffbot",
   },
