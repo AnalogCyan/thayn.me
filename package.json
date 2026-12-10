@@ -21,7 +21,7 @@
     "marked-footnote": "^1.4.0",
     "parse5": "^8.1.1",
     "satori": "^0.64.3",
-    "subset-font": "2.9.0"
+    "subset-font": "2.10.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -29,7 +29,7 @@
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
     "html-minifier-terser": "^7.2.0",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "remixicon": "4.5.0",
     "serve": "14.2.8"
   },
