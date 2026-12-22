@@ -106,7 +106,7 @@ test("no template carries inline styles or inline scripts", async () => {
 });
 
 // Runs the capsule script against a minimal DOM and returns what it wrote.
-// frameMs is how long each frame after load takes.
+// frameMs is how long each frame after load takes, or a function of the time.
 async function runGradient({
   reducedMotion = false,
   session = {},
@@ -161,7 +161,11 @@ async function runGradient({
     requestAnimationFrame: (callback) => frames.push(callback),
   });
   let now = 0;
-  while (frames.length) frames.shift()((now += frameMs));
+  while (frames.length) {
+    frames.shift()(
+      (now += typeof frameMs === "function" ? frameMs(now) : frameMs)
+    );
+  }
   return { nodes, store, asked };
 }
 
@@ -225,6 +229,11 @@ test("a machine that draws late settles, and stays settled on the next page", as
   const next = await runGradient({ session: run.store });
   assert.ok(settled(next));
   assert.deepEqual(next.nodes[0].props, {});
+});
+
+test("a stutter right after load does not stop the drift", async () => {
+  const run = await runGradient({ frameMs: (now) => (now < 900 ? 45 : 16.7) });
+  assert.ok(!settled(run));
 });
 
 test("Firefox settles when it has no GPU, and only then", async () => {

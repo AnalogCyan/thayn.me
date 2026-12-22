@@ -95,18 +95,21 @@
   }
 
   // Without a GPU every step repaints the screen, and the frame after it comes
-  // late. If that happens to half the steps in the first seconds after load,
-  // settle for good where the nodes are.
+  // late. If that happens to half the steps in both of the first two seconds
+  // after load, settle for good where the nodes are; a page that is only busy
+  // starting up has caught up by the second.
   function settleIfSlow() {
-    let late = 0;
+    const late = [0, 0];
     let first;
     let last;
     requestAnimationFrame(function count(now) {
       first ??= now;
-      if (now - last > 25) late += 1;
+      const second = Math.min(1, Math.floor((now - first) / 1000));
+      if (now - last > 25) late[second] += 1;
       last = now;
       if (now - first < 2000) return requestAnimationFrame(count);
-      if (late < STEPS_PER_SECOND && !lacksGpuInFirefox()) return;
+      const slow = Math.min(...late) >= STEPS_PER_SECOND / 2;
+      if (!slow && !lacksGpuInFirefox()) return;
       config.rest = nodes.map((node) => getComputedStyle(node).transform);
       rest();
       save();
