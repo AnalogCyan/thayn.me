@@ -71,3 +71,12 @@ test("lists inside a note don't shift the numbering", () => {
     "Back to reference 2",
   ]);
 });
+
+test("one parser numbers each post from 1, and a post without notes gets no list", () => {
+  const marked = new Marked({ gfm: true }).use(footnotes());
+  const post = "A[^a] and b[^b].\n\n[^a]: A.\n[^b]: B.";
+  const expected = ["Back to reference 1", "Back to reference 2"];
+  assert.deepEqual(backrefLabels(marked.parse(post)), expected);
+  assert.equal(marked.parse("No notes."), "<p>No notes.</p>\n");
+  assert.deepEqual(backrefLabels(marked.parse(post)), expected);
+});
