@@ -518,6 +518,8 @@ noscript audio {
   padding: var(--spacing-sm);
   border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.03);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .webmention-meta {
@@ -578,4 +580,10 @@ noscript audio {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+@media print {
+  .read-aloud-dock {
+    display: none;
+  }
 }
