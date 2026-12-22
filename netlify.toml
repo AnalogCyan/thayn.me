@@ -28,6 +28,7 @@ function = "bots"
 [images]
 remote_images = [
   "https:\\/\\/lastfm\\.freetls\\.fastly\\.net\\/.*",
+  "https:\\/\\/lastfm-img\\.freetls\\.fastly\\.net\\/.*",
   "https:\\/\\/lastfm-img2\\.akamaized\\.net\\/.*",
   "https:\\/\\/img2-ak\\.lst\\.fm\\/.*"
 ]
