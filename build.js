@@ -408,6 +408,16 @@ function absolutizeHtml(html, siteUrl) {
   );
 }
 
+// Footnote links are bare fragments, which a feed reader resolves against its
+// own page instead of the post
+function toFeedHtml(post, siteUrl) {
+  const postUrl = toAbsoluteUrl(siteUrl, post.url);
+  return String(post.content || "").replace(
+    /\bhref=("|')#/g,
+    (match, quote) => `href=${quote}${postUrl}#`
+  );
+}
+
 const readAloudMedia = new Set();
 
 // A draft's images and other media live in src/static like everything else,
@@ -523,7 +533,7 @@ function buildRSS(posts, meta, siteUrl) {
         `    <pubDate>${rfc2822(p.date, `post "${p.title || p.url || "unknown"}"`)}</pubDate>`,
         cats,
         `    <description>${xmlEscape(p.excerpt || "")}</description>`,
-        `    <content:encoded><![CDATA[${cdataEscape(p.content || "")}]]></content:encoded>`,
+        `    <content:encoded><![CDATA[${cdataEscape(toFeedHtml(p, siteUrl))}]]></content:encoded>`,
         "  </item>",
       ]
         .filter(Boolean)
@@ -574,7 +584,7 @@ function buildAtom(posts, meta, siteUrl) {
         `    <author><name>${xmlEscape(p.author || meta.author)}</name></author>`,
         cats,
         `    <summary type="html">${xmlEscape(p.excerpt || "")}</summary>`,
-        `    <content type="html">${xmlEscape(p.content || "")}</content>`,
+        `    <content type="html">${xmlEscape(toFeedHtml(p, siteUrl))}</content>`,
         "  </entry>",
       ]
         .filter(Boolean)

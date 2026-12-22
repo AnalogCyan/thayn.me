@@ -253,6 +253,20 @@ test("the build renders a player only for opted-in posts with a matching recordi
   }
 });
 
+test("feeds point footnote links at the post", async (t) => {
+  const s = await site({
+    posts: { noted: post("Noted", { body: "Text.[^a]\n\n[^a]: The note." }) },
+  });
+  t.after(() => rm(s.dir, { recursive: true, force: true }));
+  for (const feed of ["blog/rss.xml", "blog/atom.xml"]) {
+    const xml = await s.read(feed);
+    assert.doesNotMatch(xml, /href=(?:"|&quot;)#/, feed);
+    assert.match(xml, /\/blog\/noted\/#footnote-/, feed);
+  }
+  const page = await s.read("blog/noted/index.html");
+  assert.match(page, /href="#footnote-/);
+});
+
 test("a production build fails on a stale recording", async (t) => {
   const s = await site({
     posts: { "ra-stale": post("Stale Text", { body: "Edited." }) },
