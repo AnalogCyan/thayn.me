@@ -518,8 +518,12 @@ noscript audio {
   padding: var(--spacing-sm);
   border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.03);
-  min-width: 0;
   overflow-wrap: anywhere;
+
+  /* reset.css sets break-word on p itself, which cannot shrink a flex item */
+  & p {
+    overflow-wrap: anywhere;
+  }
 }
 
 .webmention-meta {
