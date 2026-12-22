@@ -1,5 +1,24 @@
 /* Animated gradient background nodes */
 
+/* Registered so a theme change can fade them; gradient stops can't transition */
+@property --node-s {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 90%;
+}
+
+@property --node-l {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 70%;
+}
+
+@property --node-alpha {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.8;
+}
+
 .gradient-background {
   position: fixed;
   top: -10lvh;
@@ -20,27 +39,46 @@
   opacity: 0.8;
   transform-origin: center;
 
+  /* What a 100px blur comes to before the drift scales the node by 1.3 to
+     1.8. In px, not a share of the node, so big screens stay as soft. */
+  --node-blur: 65px;
+  transition:
+    --node-s 1s ease,
+    --node-l 1s ease,
+    --node-alpha 1s ease;
+
   /* The soft edge is baked into a gradient rather than a blur(100px) filter
-     on the layer, which re-blurred every frame. The fill is 1.9x the node,
-     centred, to cover the blur's spread (scaling the node would scale its
-     translate too), and the stops approximate the blur's falloff. Legacy
+     on the layer, which re-blurred every frame. The fill reaches 2.5 blurs
+     past the node, and the stops follow a blurred disc's falloff. Legacy
      hsla() keeps the stops in sRGB; color-mix() would switch the gradient
      to oklab, which Firefox draws more slowly. */
   &::before {
+    --node-hsl: var(--node-h), var(--node-s), var(--node-l);
     content: "";
     position: absolute;
-    inset: -45%;
+    inset: calc(-2.5 * var(--node-blur));
     background: radial-gradient(
       closest-side,
-      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.97)) 0%,
-      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.9)) 20%,
-      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.72)) 35%,
-      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.57)) 44%,
-      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.42)) 53%,
-      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.28)) 61%,
-      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.16)) 70%,
-      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.08)) 79%,
-      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.035)) 88%,
+      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.99))
+        calc(100% - 5 * var(--node-blur)),
+      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.96))
+        calc(100% - 4.5 * var(--node-blur)),
+      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.9))
+        calc(100% - 4 * var(--node-blur)),
+      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.79))
+        calc(100% - 3.5 * var(--node-blur)),
+      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.63))
+        calc(100% - 3 * var(--node-blur)),
+      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.44))
+        calc(100% - 2.5 * var(--node-blur)),
+      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.26))
+        calc(100% - 2 * var(--node-blur)),
+      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.13))
+        calc(100% - 1.5 * var(--node-blur)),
+      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.05))
+        calc(100% - var(--node-blur)),
+      hsla(var(--node-hsl), calc(var(--node-alpha) * 0.02))
+        calc(100% - 0.5 * var(--node-blur)),
       transparent 100%
     );
   }
@@ -51,7 +89,9 @@
     width: 40lvh;
     height: 40lvh;
     transform: translate3d(5vw, 5lvh, 0);
-    --node-hsl: var(--accent-hue, 205), 90%, 70%;
+    --node-h: var(--accent-hue, 205);
+    --node-s: 90%;
+    --node-l: 70%;
     --node-alpha: 0.8;
   }
 
@@ -59,7 +99,9 @@
     width: 50lvh;
     height: 50lvh;
     transform: translate3d(55vw, 0, 0);
-    --node-hsl: calc(var(--accent-hue, 205) + 60), 90%, 72%;
+    --node-h: calc(var(--accent-hue, 205) + 60);
+    --node-s: 90%;
+    --node-l: 72%;
     --node-alpha: 0.8;
   }
 
@@ -67,7 +109,9 @@
     width: 45lvh;
     height: 45lvh;
     transform: translate3d(10vw, 60lvh, 0);
-    --node-hsl: calc(var(--accent-hue, 205) + 160), 90%, 75%;
+    --node-h: calc(var(--accent-hue, 205) + 160);
+    --node-s: 90%;
+    --node-l: 75%;
     --node-alpha: 0.7;
   }
 
@@ -75,7 +119,9 @@
     width: 60lvh;
     height: 60lvh;
     transform: translate3d(50vw, 50lvh, 0);
-    --node-hsl: calc(var(--accent-hue, 205) + 240), 90%, 65%;
+    --node-h: calc(var(--accent-hue, 205) + 240);
+    --node-s: 90%;
+    --node-l: 65%;
     --node-alpha: 0.7;
   }
 }
@@ -104,22 +150,26 @@
 @media (prefers-color-scheme: light) {
   :root:not(.dark-theme) {
     & .gradient-node:nth-child(1) {
-      --node-hsl: var(--accent-hue, 205), 80%, 70%;
+      --node-s: 80%;
+      --node-l: 70%;
       --node-alpha: 0.7;
     }
 
     & .gradient-node:nth-child(2) {
-      --node-hsl: calc(var(--accent-hue, 205) + 60), 80%, 75%;
+      --node-s: 80%;
+      --node-l: 75%;
       --node-alpha: 0.7;
     }
 
     & .gradient-node:nth-child(3) {
-      --node-hsl: calc(var(--accent-hue, 205) + 160), 80%, 80%;
+      --node-s: 80%;
+      --node-l: 80%;
       --node-alpha: 0.6;
     }
 
     & .gradient-node:nth-child(4) {
-      --node-hsl: calc(var(--accent-hue, 205) + 240), 80%, 70%;
+      --node-s: 80%;
+      --node-l: 70%;
       --node-alpha: 0.6;
     }
   }
@@ -127,22 +177,26 @@
 
 :root.light-theme {
   & .gradient-node:nth-child(1) {
-    --node-hsl: var(--accent-hue, 205), 80%, 70%;
+    --node-s: 80%;
+    --node-l: 70%;
     --node-alpha: 0.7;
   }
 
   & .gradient-node:nth-child(2) {
-    --node-hsl: calc(var(--accent-hue, 205) + 60), 80%, 75%;
+    --node-s: 80%;
+    --node-l: 75%;
     --node-alpha: 0.7;
   }
 
   & .gradient-node:nth-child(3) {
-    --node-hsl: calc(var(--accent-hue, 205) + 160), 80%, 80%;
+    --node-s: 80%;
+    --node-l: 80%;
     --node-alpha: 0.6;
   }
 
   & .gradient-node:nth-child(4) {
-    --node-hsl: calc(var(--accent-hue, 205) + 240), 80%, 70%;
+    --node-s: 80%;
+    --node-l: 70%;
     --node-alpha: 0.6;
   }
 }
@@ -159,10 +213,12 @@
 }
 
 /* Stop the drift and keep the soft edges: reduced motion is a request
-   about movement, not about softness. */
+   about movement, not about softness. The nodes rest unscaled here. */
 @media (prefers-reduced-motion: reduce) {
   .gradient-node {
+    --node-blur: 100px;
     animation: none !important;
+    transition: none !important;
   }
 }
 
