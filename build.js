@@ -922,9 +922,11 @@ async function build() {
 
   // The engine's steps are composed here rather than calling engine.build(),
   // so the sitemap is written after the blog, which engine.build() never sees
-  await engine.cleanPublic();
   config.buildHash = ASSET_HASH_PENDING;
-  await engine.buildPages(capsules, config, usedCapsules);
+  const pages = await engine.renderPages(capsules, config, usedCapsules);
+  // Emptied only after every page renders, so a broken one costs nothing
+  await engine.cleanPublic();
+  await engine.writePages(pages);
   await buildBlog(capsules, config, usedCapsules, siteUrl);
   await pruneCardCache(OG_CARD_CACHE_DIR, ogCards.used);
   console.log(
