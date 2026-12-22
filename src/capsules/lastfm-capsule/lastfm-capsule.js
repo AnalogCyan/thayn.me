@@ -252,9 +252,8 @@
     const targetRatio = 4;
     if (contrastRatio(sampled, surface) >= targetRatio) return sampled;
 
-    const bgLum = luminance(surface);
-    const sampleLum = luminance(sampled);
-    const towardWhite = sampleLum <= bgLum;
+    // Away from the surface: 0.18 is where black and white contrast equally
+    const towardWhite = luminance(surface) < 0.18;
 
     let best = sampled;
     for (let i = 1; i <= 20; i += 1) {
