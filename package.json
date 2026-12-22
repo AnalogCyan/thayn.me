@@ -15,7 +15,7 @@
     "@netlify/blobs": "^11.1.13",
     "@resvg/resvg-js": "^2.6.2",
     "front-matter": "^4.0.2",
-    "gachakit": "github:AnalogCyan/GachaKit#3603bc823c089106e83915ba5d337e644c5a0ee9",
+    "gachakit": "github:AnalogCyan/GachaKit#v0.2.0",
     "handlebars": "^4.7.10",
     "marked": "^18.4.1",
     "marked-footnote": "^1.4.0",
