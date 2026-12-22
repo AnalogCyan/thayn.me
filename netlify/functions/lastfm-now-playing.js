@@ -123,7 +123,7 @@ export const handler = async (event) => {
       try {
         const body = await upstream.json();
         detail = {
-          code: body?.error,
+          code: Number(body?.error),
           message: String(body?.message ?? "")
             .replaceAll(apiKey, "[key]")
             .slice(0, 200),

@@ -125,6 +125,16 @@ test("lastfm: logs Last.fm's error code and message, not the key", async () => {
   assert.ok(!logged().includes("audioscrobbler"), "logged the URL");
 });
 
+test("lastfm: an error body from something in between can't log the key", async () => {
+  stubFetch((url) => jsonResponse(502, { error: `cannot reach ${url.href}` }));
+
+  const res = await lastfm(get({}));
+  assert.equal(res.statusCode, 502);
+  assert.equal(warn.mock.calls[0].arguments[1].status, 502);
+  assert.ok(!logged().includes(KEY), "logged the API key");
+  assert.ok(!logged().includes("audioscrobbler"), "logged the URL");
+});
+
 test("lastfm: logs the status when the error body is not JSON", async () => {
   stubFetch(() => new Response("<html>Bad Gateway</html>", { status: 502 }));
 
