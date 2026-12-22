@@ -133,8 +133,7 @@
     :focus-visible,
     :active
   )::before,
-.nav-pill__link.is-active::before,
-.nav-pill:has(.nav-pill__list:popover-open) .nav-pill__toggle::before {
+.nav-pill__link.is-active::before {
   opacity: 1;
 }
 
@@ -143,8 +142,15 @@
     :focus-visible,
     :active
   )::after,
-.nav-pill__link.is-active::after,
-.nav-pill:has(.nav-pill__list:popover-open) .nav-pill__toggle::after {
+.nav-pill__link.is-active::after {
+  opacity: 1;
+}
+
+/* Kept apart: a browser without :has drops the whole selector list */
+.nav-pill:has(.nav-pill__list:is(:popover-open, .is-open))
+  .nav-pill__toggle::before,
+.nav-pill:has(.nav-pill__list:is(:popover-open, .is-open))
+  .nav-pill__toggle::after {
   opacity: 1;
 }
 
@@ -174,7 +180,7 @@
 
 /* The pill slides to the hovered or focused link and rests on the current
    one. Links share one column width, so the pill moves by whole columns;
-   the index rules cover up to eight links. */
+   the index rules cover up to eight links, and it hides past those. */
 
 @supports selector(:has(a)) {
   @media (width > 720px) {
@@ -236,6 +242,16 @@
       --nav-pill-index: 7;
     }
 
+    .nav-pill__list:has(> :nth-child(n + 9) > .is-active) {
+      --nav-pill-opacity: 0;
+    }
+    .nav-pill__list:has(> :nth-child(-n + 8) > :is(:hover, :focus-visible)) {
+      --nav-pill-opacity: 1;
+    }
+    .nav-pill__list:has(> :nth-child(n + 9) > :is(:hover, :focus-visible)) {
+      --nav-pill-opacity: 0;
+    }
+
     .nav-pill__list::before,
     .nav-pill__list::after {
       content: "";
@@ -244,6 +260,7 @@
       inset: 0;
       border-radius: var(--radius-full);
       pointer-events: none;
+      opacity: var(--nav-pill-opacity, 1);
       translate: calc(var(--nav-pill-index, 0) * (100% + var(--nav-pill-gap))) 0;
       transition:
         translate 0.35s cubic-bezier(0.22, 1, 0.36, 1),
@@ -311,7 +328,11 @@
 
 @media (width <= 720px) {
   .nav-pill__link.is-active {
-    color: var(--accent-secondary);
+    /* The plain accent falls under 4.5:1 on the dark menu's highlight */
+    color: light-dark(
+      var(--accent-secondary),
+      color-mix(in srgb, var(--accent-secondary) 60%, var(--text))
+    );
   }
 
   .nav-pill-wrap {
@@ -447,9 +468,15 @@
     }
   }
 
+  /* Without anchors the class toggle's menu hangs from the nav, and an open
+     popover from the header's place at the top of the page */
   @supports not (anchor-name: --a) {
     .nav-pill__list {
-      position: fixed;
+      top: calc(100% + var(--spacing-sm));
+      right: 0;
+    }
+
+    .nav-pill__list:popover-open {
       top: calc(
         env(safe-area-inset-top) + var(--header-gap) +
           var(--container-padding) + var(--nav-toggle-size) + var(--spacing-sm)
@@ -458,7 +485,10 @@
     }
   }
 
-  .nav-pill__toggle .nav-pill__icon-close,
+  .nav-pill__toggle .nav-pill__icon-close {
+    display: none;
+  }
+
   .nav-pill:has(.nav-pill__list:is(:popover-open, .is-open))
     .nav-pill__toggle
     .nav-pill__icon-menu {
