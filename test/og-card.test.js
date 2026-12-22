@@ -291,4 +291,17 @@ test("a post bound for Bluesky carries its card in an entry of its own", async (
 
   const plain = parse(String(await s.read("blog/plain/index.html")));
   assert.equal(byClass(plain, "h-entry").length, 1);
+
+  // The blog search matches every p-name in a card, so the author's name
+  // must not be one
+  const index = parse(String(await s.read("blog/index.html")));
+  const cards = byClass(index, "h-entry");
+  assert.equal(cards.length, 2);
+  for (const card of cards) {
+    assert.deepEqual(
+      byClass(card, "p-name").map((node) => node.nodeName),
+      ["h2"]
+    );
+    assert.equal(text(byClass(card, "p-author")[0]).trim(), "Cyan Thayn");
+  }
 });
