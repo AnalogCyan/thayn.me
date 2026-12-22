@@ -170,8 +170,10 @@ a {
   background:
     linear-gradient(135deg, var(--glass-grad-start), var(--glass-grad-end)),
     var(--bg-main);
-  backdrop-filter: var(--bg-blur) var(--bg-saturation);
-  -webkit-backdrop-filter: var(--bg-blur) var(--bg-saturation);
+  /* No backdrop-filter: the background is soft already, so a blur here is
+     invisible, yet without a GPU it is most of the cost of each frame.
+     Kept only on what floats over text: the open menu and stuck player. */
+  isolation: isolate;
   box-shadow:
     var(--shadow-soft),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);

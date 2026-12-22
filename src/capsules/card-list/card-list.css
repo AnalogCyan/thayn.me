@@ -25,8 +25,7 @@
   box-shadow:
     var(--shadow-soft),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  backdrop-filter: var(--bg-blur) var(--bg-saturation);
-  -webkit-backdrop-filter: var(--bg-blur) var(--bg-saturation);
+  isolation: isolate;
   position: relative;
   overflow: hidden;
   text-shadow: none;

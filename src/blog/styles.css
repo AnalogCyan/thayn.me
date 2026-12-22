@@ -275,6 +275,8 @@
   margin: 0 auto;
   padding: 0.4rem 0.9rem;
   gap: 0.6rem;
+  backdrop-filter: var(--bg-blur) var(--bg-saturation);
+  -webkit-backdrop-filter: var(--bg-blur) var(--bg-saturation);
   box-shadow:
     var(--shadow-xl),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
@@ -315,8 +317,7 @@ noscript audio {
     linear-gradient(135deg, var(--glass-grad-start), var(--glass-grad-end)),
     var(--bg-main);
   border: 1px solid var(--glass-border);
-  backdrop-filter: var(--bg-blur) var(--bg-saturation);
-  -webkit-backdrop-filter: var(--bg-blur) var(--bg-saturation);
+  isolation: isolate;
   box-shadow:
     var(--shadow-soft),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);

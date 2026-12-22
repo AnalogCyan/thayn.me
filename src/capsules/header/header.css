@@ -20,7 +20,7 @@
   background:
     linear-gradient(135deg, var(--glass-grad-start), var(--glass-grad-end)),
     var(--bg-main);
-  backdrop-filter: var(--bg-blur) var(--bg-saturation);
+  isolation: isolate;
   border-radius: var(--radius-full);
   box-shadow:
     var(--shadow-soft),
@@ -268,8 +268,6 @@
     }
 
     .nav-pill__list::before {
-      backdrop-filter: blur(8px) saturate(120%);
-      -webkit-backdrop-filter: blur(8px) saturate(120%);
       background: linear-gradient(
         to bottom,
         var(--glass-highlight),
@@ -348,7 +346,6 @@
     background: transparent;
     border: none;
     box-shadow: none;
-    backdrop-filter: none;
     z-index: 50;
     order: 2;
     display: inline-flex;
@@ -375,8 +372,7 @@
     box-shadow:
       var(--shadow-soft),
       inset 0 1px 0 rgba(255, 255, 255, 0.4);
-    backdrop-filter: var(--bg-blur) var(--bg-saturation);
-    -webkit-backdrop-filter: var(--bg-blur) var(--bg-saturation);
+    isolation: isolate;
 
     & i {
       display: block;
@@ -558,8 +554,7 @@
   transition:
     transform var(--transition-fast),
     box-shadow var(--transition-fast);
-  backdrop-filter: var(--bg-blur) var(--bg-saturation);
-  -webkit-backdrop-filter: var(--bg-blur) var(--bg-saturation);
+  isolation: isolate;
 
   &::after {
     content: "";
