@@ -18,6 +18,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { promisify } from "node:util";
+import { assetHash } from "../lib/asset-hash.js";
+import minifyPlugin from "../netlify/plugins/minify-html/index.cjs";
 
 const run = promisify(execFile);
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -76,6 +78,27 @@ async function site() {
   return { dir, build, public: path.join(dir, "public") };
 }
 
+// Netlify minifies the CSS and JS after the build
+async function minify(publicDir) {
+  const { CONTEXT } = process.env;
+  process.env.CONTEXT = "production";
+  try {
+    await minifyPlugin.onPostBuild({
+      constants: { PUBLISH_DIR: publicDir },
+      utils: {
+        build: {
+          failPlugin(message, { error }) {
+            throw error;
+          },
+        },
+      },
+    });
+  } finally {
+    if (CONTEXT === undefined) delete process.env.CONTEXT;
+    else process.env.CONTEXT = CONTEXT;
+  }
+}
+
 async function builtFiles(dir) {
   const entries = await readdir(dir, { withFileTypes: true, recursive: true });
   return entries
@@ -120,6 +143,7 @@ test("immutable CSS and JS are always linked with a hash of their bytes", async 
   t.after(() => rm(s.dir, { recursive: true, force: true }));
   await s.build();
 
+  const stylesBefore = await readFile(path.join(s.public, "styles.css"));
   const files = await builtFiles(s.public);
   for (const rule of rules) {
     const matched = files.filter((file) => ruleMatches(rule, `/${file}`));
@@ -134,10 +158,15 @@ test("immutable CSS and JS are always linked with a hash of their bytes", async 
   assert.deepEqual(first.problems, []);
   assert.equal(first.hashes.size, 1, [...first.hashes].join(", "));
   const [hash] = first.hashes;
-  assert.match(hash, /^[0-9a-f]{8}$/);
+  assert.equal(hash, await assetHash(s.public));
+
+  await minify(s.public);
+  const minified = await assetHashes(s.public, rules);
+  assert.deepEqual(minified.problems, []);
+  assert.deepEqual([...minified.hashes], [await assetHash(s.public)]);
+  assert.notEqual([...minified.hashes][0], hash, "nothing was minified");
 
   // Only the page changes, but the bundle now carries the probe's CSS
-  const stylesBefore = await readFile(path.join(s.public, "styles.css"));
   const about = path.join(s.dir, "src/pages/about.html");
   const html = await readFile(about, "utf8");
   await writeFile(

@@ -1,6 +1,5 @@
 // Assembles the static site and blog from modular capsules into public/
 
-import crypto from "crypto";
 import fs from "fs/promises";
 import path from "path";
 import { execFile } from "child_process";
@@ -13,6 +12,7 @@ import Handlebars from "handlebars";
 import { createEngine } from "gachakit";
 import { writeVersionFile } from "./tools/version.js";
 import { getSiteUrl, getCanonicalBlogPath } from "./lib/site-url.js";
+import { stampAssetHash } from "./lib/asset-hash.js";
 import { canonicalizeUrl, toAbsoluteUrl } from "./lib/url.js";
 import { resolveReadAloud, pruneReadAloudMedia } from "./lib/read-aloud.js";
 import {
@@ -34,6 +34,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const SRC_DIR = path.join(__dirname, "src");
 const PUBLIC_DIR = path.join(__dirname, "public");
+// Pages render before the bundles exist (a bundle carries only the capsules
+// the pages use), so they get this until the built files can be hashed
 const ASSET_HASH_PENDING = "assethashpending";
 
 const engine = createEngine({ root: __dirname });
@@ -603,42 +605,6 @@ function bustBlogAssets(html, hash) {
   );
 }
 
-// The versioned CSS and JS are cached as immutable, so their ?v= has to change
-// whenever their bytes do. Pages render before the bundles exist (a bundle
-// carries only the capsules the pages use), so they get a placeholder and
-// this swaps in a hash of the built files.
-async function stampAssetHash() {
-  const files = (
-    await fs.readdir(PUBLIC_DIR, { withFileTypes: true, recursive: true })
-  )
-    .filter((entry) => entry.isFile())
-    .map((entry) =>
-      path
-        .relative(PUBLIC_DIR, path.join(entry.parentPath, entry.name))
-        .split(path.sep)
-        .join("/")
-    )
-    .sort();
-
-  const hash = crypto.createHash("sha1");
-  for (const file of files) {
-    if (!/\.(css|js)$/.test(file) || file.startsWith("media/")) continue;
-    hash.update(file);
-    hash.update(await fs.readFile(path.join(PUBLIC_DIR, file)));
-  }
-  const assetHash = hash.digest("hex").slice(0, 8);
-
-  for (const file of files.filter((name) => name.endsWith(".html"))) {
-    const full = path.join(PUBLIC_DIR, file);
-    const html = await fs.readFile(full, "utf8");
-    if (!html.includes(ASSET_HASH_PENDING)) continue;
-    await fs.writeFile(
-      full,
-      html.replaceAll(`?v=${ASSET_HASH_PENDING}`, `?v=${assetHash}`)
-    );
-  }
-}
-
 async function buildBlog(capsules, config, globalUsed, siteUrl) {
   if (!(await pathExists(BLOG_TEMPLATES_DIR))) return;
 
@@ -964,7 +930,7 @@ async function build() {
   await copyStatic();
   await pruneReadAloudMedia(PUBLIC_DIR, readAloudMedia);
   await dropDraftMedia();
-  await stampAssetHash();
+  await stampAssetHash(PUBLIC_DIR, ASSET_HASH_PENDING);
   await engine.writeSitemap(config, await indexablePages());
 
   const { version, commit } = await writeVersionFile(PUBLIC_DIR);
