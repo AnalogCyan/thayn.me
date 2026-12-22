@@ -76,7 +76,7 @@ Some things that don't get their own section but matter to me:
 
 **Accessibility.** `focus-visible` instead of `focus` so keyboard users get outlines but mouse users don't get sticky highlights. `prefers-reduced-motion` to kill all animations and transitions for people who need that. Semantic HTML everywhere. ARIA labels on interactive elements. It's not hard to do, so there's no excuse not to.
 
-**Anti-AI training.** The site sends `AI-Training: none` and `X-Robots-Tag: noai, noimageai` headers, and the site's own edge function blocks known AI crawlers. I don't consent to having my content used to train models. You can read it, link to it, quote it. But don't feed it to a machine.
+**Anti-AI training.** The site sends `AI-Training: none` and `X-Robots-Tag: noai, noimageai` headers, and the site's own edge function blocks known AI training crawlers. I don't consent to having my content used to train models. You can read it, link to it, quote it. But don't feed it to a machine.
 
 **toki pona.** I'm currently learning toki pona, and the site used to have a language switcher with a work-in-progress translation. I pulled it when I moved everything onto the capsule system: keeping a half-finished second language in sync across every page was more upkeep than it was giving back. I'd like it back once the build system can carry it properly.
 
