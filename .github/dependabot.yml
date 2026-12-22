@@ -11,8 +11,11 @@ updates:
           - "*"
     # Remix Icon 4.9 moved from Apache-2.0 to its own license, whose terms
     # sit badly with the site's AGPL and CC BY-SA. Stay on 4.5.0.
+    # Dependabot proposed moving GachaKit from v0.2.0 back to v0.1.0 (#81).
+    # Update that pin by hand.
     ignore:
       - dependency-name: remixicon
+      - dependency-name: gachakit
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
