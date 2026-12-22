@@ -275,6 +275,8 @@
   margin: 0 auto;
   padding: 0.4rem 0.9rem;
   gap: 0.6rem;
+  backdrop-filter: var(--bg-blur) var(--bg-saturation);
+  -webkit-backdrop-filter: var(--bg-blur) var(--bg-saturation);
   box-shadow:
     var(--shadow-xl),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
@@ -315,8 +317,7 @@ noscript audio {
     linear-gradient(135deg, var(--glass-grad-start), var(--glass-grad-end)),
     var(--bg-main);
   border: 1px solid var(--glass-border);
-  backdrop-filter: var(--bg-blur) var(--bg-saturation);
-  -webkit-backdrop-filter: var(--bg-blur) var(--bg-saturation);
+  isolation: isolate;
   box-shadow:
     var(--shadow-soft),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
@@ -518,6 +519,12 @@ noscript audio {
   padding: var(--spacing-sm);
   border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.03);
+  overflow-wrap: anywhere;
+
+  /* reset.css sets break-word on p itself, which cannot shrink a flex item */
+  & p {
+    overflow-wrap: anywhere;
+  }
 }
 
 .webmention-meta {
@@ -578,4 +585,10 @@ noscript audio {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+@media print {
+  .read-aloud-dock {
+    display: none;
+  }
 }

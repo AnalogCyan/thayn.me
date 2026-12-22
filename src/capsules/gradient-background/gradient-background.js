@@ -1,141 +1,129 @@
-// Randomizes gradient node positions and animations
-// Caches per theme and viewport in sessionStorage so navigation does not reshuffle
+// Places the gradient nodes at random, drifts them, and holds them still where
+// the machine can't keep up. Kept in sessionStorage so a new page keeps the look.
 
-(function () {
-  var initialized = false;
-  var STORAGE_KEY = "gradient_cfg";
+(() => {
+  const nodes = [
+    ...document.querySelectorAll(
+      '[data-capsule="gradient-background"][data-animated="true"] .gradient-node'
+    ),
+  ];
+  if (!nodes.length) return;
 
-  function getTheme() {
-    var root = document.documentElement;
-    if (root.classList.contains("light-theme")) return "light";
-    if (root.classList.contains("dark-theme")) return "dark";
-    return "system";
+  const STORAGE_KEY = "gradient_cfg";
+  const STEPS_PER_SECOND = 10;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const top = -0.1 * vh;
+  const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
+  const spread = () => (Math.random() - 0.5) * 0.32 * Math.min(vw, vh);
+
+  let config;
+  try {
+    config = JSON.parse(sessionStorage.getItem(STORAGE_KEY));
+  } catch {
+    // blocked or unreadable storage, start afresh
   }
-
-  function saveConfig(config) {
+  const save = () => {
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(config));
     } catch {
       // ignore
     }
+  };
+
+  if (config?.vw !== vw || config.vh !== vh) {
+    config = {
+      vw,
+      vh,
+      nodes: [0.4, 0.5, 0.45, 0.6].map((size) => {
+        const maxX = vw - vh * size;
+        const maxY = vh * (1.2 - size);
+        const startX = Math.random() * maxX;
+        const startY = Math.random() * maxY + top;
+        return {
+          startX,
+          startY,
+          duration: 18 + Math.random() * 14,
+          wp: [0, 1, 2, 3].map((k) => ({
+            // The drift starts from the resting spot
+            x: k ? clamp(startX + spread(), 0, maxX) : startX,
+            y: k ? clamp(startY + spread(), top, top + maxY) : startY,
+            scale: 1.3 + Math.random() * 0.5,
+          })),
+        };
+      }),
+    };
+    save();
   }
 
-  function loadConfig() {
-    try {
-      var raw = sessionStorage.getItem(STORAGE_KEY);
-      if (!raw) return null;
-      var config = JSON.parse(raw);
-      if (config.theme !== getTheme()) return null;
-      return config;
-    } catch {
-      return null;
-    }
+  // Redrawing the whole screen for a drift this slow and soft only shows about
+  // ten times a second, so each leg eases in steps that all nodes take together
+  function drift({ style }, { duration, wp }) {
+    wp.forEach(({ x, y, scale }, k) => {
+      style.setProperty(`--float-x${k}`, `${x}px`);
+      style.setProperty(`--float-y${k}`, `${y}px`);
+      style.setProperty(`--float-s${k}`, scale);
+    });
+    const steps = Math.round((duration / 4) * STEPS_PER_SECOND);
+    const stops = Array.from({ length: steps }, (_, i) => {
+      const eased = (1 - Math.cos((Math.PI * i) / steps)) / 2;
+      return `${eased} ${(100 * i) / steps}% ${(100 * (i + 1)) / steps}%`;
+    });
+    style.animation = `ambient-float ${(4 * steps) / STEPS_PER_SECOND}s ease-in-out infinite`;
+    // Browsers without linear() ignore this and drift smoothly
+    style.animationTimingFunction = `linear(${stops})`;
   }
 
-  function init() {
-    if (initialized) return;
-    var root = document.querySelector('[data-capsule="gradient-background"]');
-    if (!root || root.dataset.animated !== "true") return;
-    try {
-      var nodes = document.querySelectorAll(".gradient-node");
-      if (!nodes.length) return;
-
-      var prefersReducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-
-      var vw = window.innerWidth;
-      var vh = window.innerHeight;
-
-      var nodeSizesLVH = [0.4, 0.5, 0.45, 0.6];
-      var containerTop = -0.1 * vh;
-      var containerHeight = 1.2 * vh;
-
-      var config = loadConfig();
-      if (config && (config.vw !== vw || config.vh !== vh)) {
-        config = null;
-      }
-
-      var nodeData = [];
-
-      for (var i = 0; i < nodes.length; i++) {
-        var nodeSize = vh * nodeSizesLVH[i];
-        var maxX = vw - nodeSize;
-        var maxY = containerHeight - nodeSize;
-
-        var startX, startY, duration, wp;
-
-        if (config && config.nodes && config.nodes[i]) {
-          var saved = config.nodes[i];
-          startX = saved.startX;
-          startY = saved.startY;
-          duration = saved.duration;
-          wp = saved.wp;
-        } else {
-          startX = Math.random() * maxX;
-          startY = Math.random() * maxY + containerTop;
-          duration = 18 + Math.random() * 14;
-          var deviation = 0.16 * Math.min(vw, vh);
-          wp = [];
-          for (var k = 0; k < 4; k++) {
-            wp.push({
-              x: clamp(startX + (Math.random() - 0.5) * 2 * deviation, 0, maxX),
-              y: clamp(
-                startY + (Math.random() - 0.5) * 2 * deviation,
-                containerTop,
-                containerTop + maxY
-              ),
-              scale: 1.3 + Math.random() * 0.5,
-            });
-          }
-        }
-
-        nodes[i].style.transform =
-          "translate3d(" + startX + "px," + startY + "px, 0)";
-
-        if (!prefersReducedMotion) {
-          // Waypoints feed the shared @keyframes in the stylesheet. CSSOM
-          // writes are exempt from CSP, so no <style> element is needed.
-          // The first keyframe starts from the resting spot, not waypoint 0.
-          var s = nodes[i].style;
-          s.setProperty("--float-x0", startX + "px");
-          s.setProperty("--float-y0", startY + "px");
-          for (var w = 0; w < 4; w++) {
-            if (w > 0) {
-              s.setProperty("--float-x" + w, wp[w].x + "px");
-              s.setProperty("--float-y" + w, wp[w].y + "px");
-            }
-            s.setProperty("--float-s" + w, wp[w].scale);
-          }
-          s.animation = "ambient-float " + duration + "s ease-in-out infinite";
-        }
-
-        nodeData.push({
-          startX: startX,
-          startY: startY,
-          duration: duration,
-          wp: wp,
-        });
-      }
-
-      if (!config) {
-        saveConfig({
-          theme: getTheme(),
-          vw: vw,
-          vh: vh,
-          nodes: nodeData,
-        });
-      }
-
-      initialized = true;
-    } catch {
-      // fail silently
-    }
+  // Flat transforms let the nodes and grain share one layer, which is what
+  // makes scrolling cheap without a GPU
+  function rest() {
+    nodes.forEach((node, i) => {
+      node.style.transform = config.rest[i];
+      node.style.animation = "none";
+    });
   }
 
-  function clamp(val, min, max) {
-    return Math.max(min, Math.min(max, val));
+  // Firefox draws on another thread, so its frames are never late. It refuses
+  // this context without a GPU; other browsers are slower to ask, and lie.
+  function lacksGpuInFirefox() {
+    return (
+      CSS.supports("-moz-appearance", "none") &&
+      !document
+        .createElement("canvas")
+        .getContext("webgl", { failIfMajorPerformanceCaveat: true })
+    );
   }
 
-  init();
+  // Without a GPU every step repaints the screen, and the frame after it comes
+  // late. If that happens to half the steps in both of the first two seconds
+  // after load, settle for good where the nodes are; a page that is only busy
+  // starting up has caught up by the second.
+  function settleIfSlow() {
+    const late = [0, 0];
+    let first;
+    let last;
+    requestAnimationFrame(function count(now) {
+      first ??= now;
+      const second = Math.min(1, Math.floor((now - first) / 1000));
+      if (now - last > 25) late[second] += 1;
+      last = now;
+      if (now - first < 2000) return requestAnimationFrame(count);
+      const slow = Math.min(...late) >= STEPS_PER_SECOND / 2;
+      if (!slow && !lacksGpuInFirefox()) return;
+      config.rest = nodes.map((node) => getComputedStyle(node).transform);
+      rest();
+      save();
+    });
+  }
+
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (config.rest && !still) return rest();
+  nodes.forEach((node, i) => {
+    const { startX, startY } = config.nodes[i];
+    node.style.transform = `translate(${startX}px, ${startY}px)`;
+    if (!still) drift(node, config.nodes[i]);
+  });
+  if (still) return;
+  if (document.readyState === "complete") settleIfSlow();
+  else window.addEventListener("load", settleIfSlow, { once: true });
 })();

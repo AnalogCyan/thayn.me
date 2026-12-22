@@ -21,12 +21,15 @@ Personal website and portfolio for Cyan.
 
 Source for [thayn.me](https://thayn.me), built without frameworks or bundlers.
 The build is a Node.js script (`build.js`) that compiles Handlebars templates
-and Markdown into static HTML/CSS/JS, deployed on Netlify. Pages, capsules and
-the asset bundles come from the [GachaKit](https://github.com/AnalogCyan/GachaKit)
-engine; the blog, feeds, webmentions and syndication are this repo's own.
+and Markdown into static HTML/CSS/JS, deployed on Netlify. Netlify runs lint
+and tests before each build, so a commit that fails them never deploys. Pages,
+capsules and the asset bundles come from the
+[GachaKit](https://github.com/AnalogCyan/GachaKit) engine; the blog, feeds,
+webmentions and syndication are this repo's own.
 
-Production dependencies: `gachakit`, `@netlify/blobs`, `front-matter`, `handlebars`,
-`marked`, `parse5`.
+Production dependencies: `gachakit`, `@netlify/blobs`, `@resvg/resvg-js`,
+`front-matter`, `handlebars`, `marked`, `marked-footnote`, `parse5`, `satori`,
+`subset-font`.
 
 ### How it’s put together
 
@@ -51,7 +54,7 @@ Requires Node.js **>= v24**.
 npm install
 npm run dev      # build + serve at localhost:3000
 npm run build    # build only (outputs to ./public)
-npm test         # syndication, CSP and icon tests
+npm test         # node:test suite, needs no network
 npm run lint     # eslint
 npm run format   # prettier
 npm run icons    # re-cut the icon font after adding or removing an icon

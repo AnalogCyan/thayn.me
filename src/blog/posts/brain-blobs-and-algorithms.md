@@ -21,7 +21,7 @@ For every domain in my life, my brain has built an algorithm over years of knowl
 
 Neurotypicals seem to run on interpreted code. They can narrate their thought process in real time because their process _is_ narration. But my brain compiled that shit years ago. I do not have steps. I have pattern recognition engines built through brute force statistical accumulation over thousands of iterations, and they run beautifully until someone demands I pause execution, decompile the binary, and read them the assembly.
 
-Trying to introspect on the blob while it is running is like trying to understand an [Eridian thrum](https://ia902800.us.archive.org/7/items/project-mary-hail/Project%20Mary%20Hail.pdf). It does not work. The algorithm _is_ the execution. The execution _is_ the knowledge.
+Trying to introspect on the blob while it is running is like trying to understand an [Eridian thrum](https://www.penguinrandomhouse.com/books/611060/project-hail-mary-by-andy-weir/). It does not work. The algorithm _is_ the execution. The execution _is_ the knowledge.
 
 These blobs are not just expertise. They are **compensatory infrastructure**. I built them to navigate a world that was not designed for neurodivergence. I automated the hard stuff so I could function. Then people ask me to open the hood and describe the engine, not realizing it is held together with procedural glue and pattern weights that have no linguistic form.
 

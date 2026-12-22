@@ -4,6 +4,7 @@ const ALLOWED_TARGET_HOST_SUFFIXES = [".thayn.me", ".thayn.netlify.app"];
 const MAX_TARGET_LENGTH = 2048;
 const FULL_CACHE_CONTROL = "public, max-age=30";
 const COUNT_CACHE_CONTROL = "public, max-age=120";
+const UPSTREAM_TIMEOUT_MS = 5000;
 
 function hasAllowedHost(hostname) {
   const host = `.${String(hostname || "")
@@ -108,13 +109,17 @@ export const handler = async (event) => {
   try {
     const res = await fetch(apiUrl.toString(), {
       headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
 
     if (!res.ok) {
       const upstreamBody = await res.text();
       console.warn("webmentions upstream error", {
         status: res.status,
-        body: upstreamBody.slice(0, 300),
+        body: (token
+          ? upstreamBody.replaceAll(token, "[token]")
+          : upstreamBody
+        ).slice(0, 300),
       });
       return {
         statusCode: res.status,

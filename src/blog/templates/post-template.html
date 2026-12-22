@@ -27,13 +27,12 @@
     <meta property="article:tag" content="{{this}}" />
     {{/each}}
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@AnalogCyan" />
-    <meta name="twitter:creator" content="@AnalogCyan" />
     <meta name="twitter:image" content="{{ogImage.url}}" />
     {{#if ogImage.alt}}
     <meta name="twitter:image:alt" content="{{ogImage.alt}}" />
     {{/if}}
     <link rel="canonical" href="{{canonicalUrl}}" />
+    <link rel="author" href="{{siteUrl}}/" />
 
     <script type="application/ld+json">
       {{{jsonLd}}}
@@ -60,7 +59,7 @@
               >{{formatDate date}}</time
             >
             {{#each tags}}
-            <span class="tag">{{this}}</span>
+            <span class="tag p-category">{{this}}</span>
             {{/each}}
             <div id="post-reactions" class="post-reactions" hidden></div>
           </div>

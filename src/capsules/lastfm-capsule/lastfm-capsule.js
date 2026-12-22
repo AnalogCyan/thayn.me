@@ -252,9 +252,8 @@
     const targetRatio = 4;
     if (contrastRatio(sampled, surface) >= targetRatio) return sampled;
 
-    const bgLum = luminance(surface);
-    const sampleLum = luminance(sampled);
-    const towardWhite = sampleLum <= bgLum;
+    // Away from the surface: 0.18 is where black and white contrast equally
+    const towardWhite = luminance(surface) < 0.18;
 
     let best = sampled;
     for (let i = 1; i <= 20; i += 1) {
@@ -369,7 +368,6 @@
         });
       }
       art.src = track?.image || "/media/logo.svg";
-      art.alt = `${safeName} album art`;
       if (art.complete && art.naturalWidth > 0) {
         applyVisualizerColorFromImage(root, art);
       }
@@ -379,10 +377,6 @@
     const targetUrl = trackUrl || profileUrl;
     if (trackLink) {
       trackLink.href = targetUrl;
-      trackLink.setAttribute(
-        "aria-label",
-        trackUrl ? `Open ${safeName} on Last.fm` : "Open profile on Last.fm"
-      );
     }
     if (profileLink) {
       profileLink.href = profileUrl;
@@ -601,22 +595,7 @@
       root.__lastfmThemeObserver = observer;
     }
 
-    setTrackUI(
-      root,
-      {
-        name: "Loading Last.fm…",
-        artist: "",
-        image: "/media/logo.svg",
-        url: profileUrl,
-      },
-      "idle",
-      profileUrl
-    );
-
-    setToggleVisible(root, false);
-    setWaveVisible(root, false);
-    setRecentOpen(root, false);
-
+    // The markup already shows the loading state
     const refresh = async () => {
       if (root.__lastfmRefreshing) return;
       root.__lastfmRefreshing = true;

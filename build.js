@@ -1,6 +1,5 @@
 // Assembles the static site and blog from modular capsules into public/
 
-import crypto from "crypto";
 import fs from "fs/promises";
 import path from "path";
 import { execFile } from "child_process";
@@ -8,12 +7,13 @@ import { promisify } from "util";
 import { fileURLToPath } from "url";
 import fm from "front-matter";
 import { marked } from "marked";
-import markedFootnote from "marked-footnote";
 import Handlebars from "handlebars";
 import { createEngine } from "gachakit";
 import { writeVersionFile } from "./tools/version.js";
 import { getSiteUrl, getCanonicalBlogPath } from "./lib/site-url.js";
+import { stampAssetHash } from "./lib/asset-hash.js";
 import { canonicalizeUrl, toAbsoluteUrl } from "./lib/url.js";
+import { footnotes } from "./lib/footnotes.js";
 import { resolveReadAloud, pruneReadAloudMedia } from "./lib/read-aloud.js";
 import {
   BRIDGY_PUBLISH_TARGETS,
@@ -34,6 +34,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const SRC_DIR = path.join(__dirname, "src");
 const PUBLIC_DIR = path.join(__dirname, "public");
+// Pages render before the bundles exist (a bundle carries only the capsules
+// the pages use), so they get this until the built files can be hashed
+const ASSET_HASH_PENDING = "assethashpending";
 
 const engine = createEngine({ root: __dirname });
 
@@ -184,7 +187,7 @@ function renderMarkdown(body) {
   return marked(body);
 }
 
-marked.use(markedFootnote());
+marked.use(footnotes());
 
 marked.setOptions({
   gfm: true,
@@ -405,6 +408,16 @@ function absolutizeHtml(html, siteUrl) {
   );
 }
 
+// Footnote links are bare fragments, which a feed reader resolves against its
+// own page instead of the post
+function toFeedHtml(post, siteUrl) {
+  const postUrl = toAbsoluteUrl(siteUrl, post.url);
+  return String(post.content || "").replace(
+    /\bhref=("|')#/g,
+    (match, quote) => `href=${quote}${postUrl}#`
+  );
+}
+
 const readAloudMedia = new Set();
 
 // A draft's images and other media live in src/static like everything else,
@@ -520,7 +533,7 @@ function buildRSS(posts, meta, siteUrl) {
         `    <pubDate>${rfc2822(p.date, `post "${p.title || p.url || "unknown"}"`)}</pubDate>`,
         cats,
         `    <description>${xmlEscape(p.excerpt || "")}</description>`,
-        `    <content:encoded><![CDATA[${cdataEscape(p.content || "")}]]></content:encoded>`,
+        `    <content:encoded><![CDATA[${cdataEscape(toFeedHtml(p, siteUrl))}]]></content:encoded>`,
         "  </item>",
       ]
         .filter(Boolean)
@@ -571,7 +584,7 @@ function buildAtom(posts, meta, siteUrl) {
         `    <author><name>${xmlEscape(p.author || meta.author)}</name></author>`,
         cats,
         `    <summary type="html">${xmlEscape(p.excerpt || "")}</summary>`,
-        `    <content type="html">${xmlEscape(p.content || "")}</content>`,
+        `    <content type="html">${xmlEscape(toFeedHtml(p, siteUrl))}</content>`,
         "  </entry>",
       ]
         .filter(Boolean)
@@ -600,25 +613,6 @@ function bustBlogAssets(html, hash) {
     /(href|src)=("|')(\/blog\/(?:styles\.css|scripts\/[\w.-]+\.js))\2/gi,
     (match, attr, quote, value) => `${attr}=${quote}${value}?v=${hash}${quote}`
   );
-}
-
-// Everything under src/blog feeds the blog output, so it belongs in the hash
-async function hashBlogSources() {
-  const hash = crypto.createHash("sha1");
-  const entries = (await pathExists(BLOG_DIR))
-    ? await fs.readdir(BLOG_DIR, { withFileTypes: true, recursive: true })
-    : [];
-
-  const files = entries
-    .filter((entry) => entry.isFile() && /\.(css|js|html|md)$/.test(entry.name))
-    .map((entry) => path.join(entry.parentPath, entry.name))
-    .sort();
-
-  for (const file of files) {
-    hash.update(path.relative(SRC_DIR, file));
-    hash.update(await fs.readFile(file));
-  }
-  return hash.digest("hex").slice(0, 8);
 }
 
 async function buildBlog(capsules, config, globalUsed, siteUrl) {
@@ -928,13 +922,11 @@ async function build() {
 
   // The engine's steps are composed here rather than calling engine.build(),
   // so the sitemap is written after the blog, which engine.build() never sees
+  config.buildHash = ASSET_HASH_PENDING;
+  const pages = await engine.renderPages(capsules, config, usedCapsules);
+  // Emptied only after every page renders, so a broken page keeps the last build
   await engine.cleanPublic();
-  config.buildHash = crypto
-    .createHash("sha1")
-    .update((await engine.generateHash()) + (await hashBlogSources()))
-    .digest("hex")
-    .slice(0, 8);
-  await engine.buildPages(capsules, config, usedCapsules);
+  await engine.writePages(pages);
   await buildBlog(capsules, config, usedCapsules, siteUrl);
   await pruneCardCache(OG_CARD_CACHE_DIR, ogCards.used);
   console.log(
@@ -950,6 +942,7 @@ async function build() {
   await copyStatic();
   await pruneReadAloudMedia(PUBLIC_DIR, readAloudMedia);
   await dropDraftMedia();
+  await stampAssetHash(PUBLIC_DIR, ASSET_HASH_PENDING);
   await engine.writeSitemap(config, await indexablePages());
 
   const { version, commit } = await writeVersionFile(PUBLIC_DIR);

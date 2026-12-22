@@ -22,17 +22,16 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Cyan Thayn" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@AnalogCyan" />
-    <meta name="twitter:creator" content="@AnalogCyan" />
 
     <link rel="canonical" href="{{siteUrl}}/blog/" />
+    <link rel="author" href="{{siteUrl}}/" />
 
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "Blog",
         "name": "Cyan's Blog",
-        "url": "{{siteUrl}}/blog",
+        "url": "{{siteUrl}}/blog/",
         "author": {
           "@type": "Person",
           "name": "Cyan Thayn",
@@ -87,6 +86,15 @@
 
       <drop capsule="card-list"></drop>
       <section class="blog-list h-feed">
+        <p hidden aria-hidden="true">
+          <span class="p-name">Cyan's Blog</span>
+          <a class="u-url" href="{{siteUrl}}/blog/" tabindex="-1"></a>
+          <span class="p-author h-card">
+            <span class="p-name">Cyan Thayn</span>
+            <a class="u-url u-uid" href="{{siteUrl}}/" tabindex="-1"></a>
+            <data class="u-photo" value="/media/profile.webp"></data>
+          </span>
+        </p>
         {{#if posts.length}}
         <div class="card-list card-list--dense">
           {{#each posts}}
@@ -100,15 +108,18 @@
                   >{{formatDate date}}</time
                 >
                 {{#each tags}}
-                <span class="tag">{{this}}</span>
+                <span class="tag p-category">{{this}}</span>
                 {{/each}}
               </div>
               <h2 class="p-name">{{title}}</h2>
               <p class="p-summary">{{excerpt}}</p>
               <div class="blog-footer">
-                <span hidden aria-hidden="true" class="p-author"
-                  >Cyan Thayn</span
-                >
+                <span hidden aria-hidden="true" class="p-author h-card"
+                  >Cyan Thayn<data
+                    class="u-url"
+                    value="{{@root.siteUrl}}/"
+                  ></data
+                ></span>
                 <span class="read-more"
                   >Read More
                   <i class="ri-arrow-right-up-line" aria-hidden="true"></i

@@ -16,6 +16,8 @@ Add this capsule at the top of your page template:
 - Grain overlay for texture
 - z-index ensures behind all content
 - Full viewport span
+- Drifts in ten small steps a second, too fine to see on something this soft
+- Settles in place, for the rest of the session, on a machine that can't draw those steps in time or on Firefox without a GPU
 
 ## Customization
 

@@ -84,7 +84,11 @@ module.exports = {
     try {
       const count = await minifyDir(constants.PUBLISH_DIR);
       console.log(`Minified ${count} HTML files`);
+      const { assetHash, stampAssetHash } =
+        await import("../../../lib/asset-hash.js");
+      const builtHash = await assetHash(constants.PUBLISH_DIR);
       const assets = await minifyAssets(constants.PUBLISH_DIR);
+      await stampAssetHash(constants.PUBLISH_DIR, builtHash);
       console.log(`Minified ${assets} CSS and JS files`);
     } catch (error) {
       utils.build.failPlugin("Could not minify the site", { error });

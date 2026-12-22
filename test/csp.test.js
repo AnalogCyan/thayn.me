@@ -105,16 +105,24 @@ test("no template carries inline styles or inline scripts", async () => {
   }
 });
 
-// Runs the capsule script against a minimal DOM and returns what it wrote
-async function runGradient({ reducedMotion = false, session = {} } = {}) {
+// Runs the capsule script against a minimal DOM and returns what it wrote.
+// frameMs is how long each frame after load takes, or a function of the time.
+async function runGradient({
+  reducedMotion = false,
+  session = {},
+  frameMs = 16.7,
+  firefox = false,
+  webgl = true,
+} = {}) {
   const code = await readFile(
     path.join(GRADIENT, "gradient-background.js"),
     "utf8"
   );
-  const nodes = Array.from({ length: 4 }, () => {
+  const nodes = Array.from({ length: 4 }, (_, i) => {
     const props = {};
     return {
       props,
+      computed: `matrix(1.5, 0, 0, 1.5, ${i}, ${i})`,
       style: {
         animation: "",
         transform: "",
@@ -123,14 +131,22 @@ async function runGradient({ reducedMotion = false, session = {} } = {}) {
     };
   });
   const store = { ...session };
-  const document = {
-    documentElement: { classList: { contains: () => false } },
-    querySelector: () => ({ dataset: { animated: "true" } }),
-    querySelectorAll: () => nodes,
-    createElement: () => assert.fail("the script created an element"),
-  };
+  const asked = [];
+  const frames = [];
   vm.runInNewContext(code, {
-    document,
+    document: {
+      readyState: "complete",
+      querySelectorAll: () => nodes,
+      createElement: (tag) => {
+        assert.equal(tag, "canvas");
+        return {
+          getContext: (...args) => {
+            asked.push(args);
+            return webgl ? {} : null;
+          },
+        };
+      },
+    },
     sessionStorage: {
       getItem: (k) => store[k] ?? null,
       setItem: (k, v) => (store[k] = v),
@@ -140,11 +156,24 @@ async function runGradient({ reducedMotion = false, session = {} } = {}) {
       innerHeight: 800,
       matchMedia: () => ({ matches: reducedMotion }),
     },
-    JSON,
-    Math,
+    CSS: { supports: () => firefox },
+    getComputedStyle: (node) => ({ transform: node.computed }),
+    requestAnimationFrame: (callback) => frames.push(callback),
   });
-  return { nodes, store };
+  let now = 0;
+  while (frames.length) {
+    frames.shift()(
+      (now += typeof frameMs === "function" ? frameMs(now) : frameMs)
+    );
+  }
+  return { nodes, store, asked };
 }
+
+const settled = ({ nodes }) =>
+  nodes.every(
+    ({ style, computed }) =>
+      style.animation === "none" && style.transform === computed
+  );
 
 test("every property the drift keyframes read is set on each node", async () => {
   const css = await readFile(
@@ -164,24 +193,63 @@ test("every property the drift keyframes read is set on each node", async () => 
     for (const name of read) {
       assert.ok(Number.isFinite(parseFloat(node.props[name])), name);
     }
-    assert.match(
-      node.style.animation,
-      /^ambient-float [\d.]+s ease-in-out infinite$/
-    );
     // The first keyframe starts where the resting transform puts the node
     assert.equal(
       node.style.transform,
-      `translate3d(${node.props["--float-x0"]},${node.props["--float-y0"]}, 0)`
+      `translate(${node.props["--float-x0"]}, ${node.props["--float-y0"]})`
     );
   }
 });
 
+test("the nodes drift in steps they all take together", async () => {
+  const { nodes } = await runGradient();
+  const stepMs = nodes.map(({ style }) => {
+    const seconds = style.animation.match(
+      /^ambient-float ([\d.]+)s ease-in-out infinite$/
+    )?.[1];
+    const stops = style.animationTimingFunction
+      .match(/^linear\((.+)\)$/)[1]
+      .split(",");
+    assert.match(stops[0], /^0 0% /);
+    assert.match(stops.at(-1), / 100%$/);
+    return (seconds * 1000) / 4 / stops.length;
+  });
+  for (const ms of stepMs) assert.ok(Math.abs(ms - 100) < 1e-6, String(ms));
+});
+
+test("a machine that draws in time keeps drifting and is asked nothing", async () => {
+  const run = await runGradient();
+  assert.ok(!settled(run));
+  assert.deepEqual(run.asked, []);
+});
+
+test("a machine that draws late settles, and stays settled on the next page", async () => {
+  const run = await runGradient({ frameMs: 40 });
+  assert.ok(settled(run));
+  const next = await runGradient({ session: run.store });
+  assert.ok(settled(next));
+  assert.deepEqual(next.nodes[0].props, {});
+});
+
+test("a stutter right after load does not stop the drift", async () => {
+  const run = await runGradient({ frameMs: (now) => (now < 900 ? 45 : 16.7) });
+  assert.ok(!settled(run));
+});
+
+test("Firefox settles when it has no GPU, and only then", async () => {
+  assert.ok(settled(await runGradient({ firefox: true, webgl: false })));
+  assert.ok(!settled(await runGradient({ firefox: true })));
+});
+
 test("reduced motion places the nodes but does not animate them", async () => {
-  const { nodes } = await runGradient({ reducedMotion: true });
-  for (const node of nodes) {
-    assert.match(node.style.transform, /^translate3d\(/);
-    assert.equal(node.style.animation, "");
-    assert.deepEqual(node.props, {});
+  const slow = await runGradient({ frameMs: 40 });
+  for (const session of [{}, slow.store]) {
+    const { nodes } = await runGradient({ reducedMotion: true, session });
+    for (const node of nodes) {
+      assert.match(node.style.transform, /^translate\(/);
+      assert.equal(node.style.animation, "");
+      assert.deepEqual(node.props, {});
+    }
   }
 });
 

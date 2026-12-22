@@ -1,6 +1,6 @@
 # thayn.me — AI crawler policy
 # Block training scrapers. Allow search/retrieval + user-triggered bots.
-# Last updated: 2026-06
+# Last updated: 2026-12
 
 # ── Training crawlers (block) ──
 User-agent: GPTBot
@@ -30,9 +30,6 @@ Disallow: /
 User-agent: cohere-ai
 Disallow: /
 
-User-agent: PerplexityBot
-Disallow: /
-
 # ── Opt-out tokens (training only, not real crawlers) ──
 User-agent: Google-Extended
 Disallow: /
@@ -49,9 +46,6 @@ Disallow: /
 
 # ── Data extraction (block) ──
 User-agent: YouBot
-Disallow: /
-
-User-agent: KagiBot
 Disallow: /
 
 User-agent: Diffbot
@@ -82,6 +76,12 @@ Allow: /
 
 # ── General-purpose search (allow for discoverability) ──
 User-agent: Applebot
+Allow: /
+
+User-agent: KagiBot
+Allow: /
+
+User-agent: PerplexityBot
 Allow: /
 
 # ── Default: allow everything else ──

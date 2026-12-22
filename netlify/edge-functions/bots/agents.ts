@@ -41,12 +41,6 @@ const agentDefinitions = [
     documentation: "https://commoncrawl.org/ccbot",
   },
   {
-    name: "Perplexity Bot",
-    pattern: "perplexitybot",
-    documentation:
-      "https://docs.perplexity.ai/docs/resources/perplexity-crawlers",
-  },
-  {
     name: "Meta-ExternalAgent",
     pattern: "meta-externalagent",
     documentation:
@@ -65,11 +59,6 @@ const agentDefinitions = [
   {
     name: "You.com crawler",
     pattern: "youbot",
-  },
-  {
-    name: "KagiBot",
-    pattern: "kagibot",
-    documentation: "https://kagi.com/bot",
   },
   {
     name: "Diffbot",
