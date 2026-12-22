@@ -596,22 +596,7 @@
       root.__lastfmThemeObserver = observer;
     }
 
-    setTrackUI(
-      root,
-      {
-        name: "Loading Last.fm…",
-        artist: "",
-        image: "/media/logo.svg",
-        url: profileUrl,
-      },
-      "idle",
-      profileUrl
-    );
-
-    setToggleVisible(root, false);
-    setWaveVisible(root, false);
-    setRecentOpen(root, false);
-
+    // The markup already shows the loading state
     const refresh = async () => {
       if (root.__lastfmRefreshing) return;
       root.__lastfmRefreshing = true;
