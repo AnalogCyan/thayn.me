@@ -924,7 +924,7 @@ async function build() {
   // so the sitemap is written after the blog, which engine.build() never sees
   config.buildHash = ASSET_HASH_PENDING;
   const pages = await engine.renderPages(capsules, config, usedCapsules);
-  // Emptied only after every page renders, so a broken one costs nothing
+  // Emptied only after every page renders, so a broken page keeps the last build
   await engine.cleanPublic();
   await engine.writePages(pages);
   await buildBlog(capsules, config, usedCapsules, siteUrl);
